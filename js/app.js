@@ -19,7 +19,7 @@ function onSample(sample){latest=sample;screenAngle=sample.screenAngle;const o=s
   const displayedAcceleration=m?.acceleration||m?.includingGravity;
   if(displayedAcceleration){for(const [key,id] of [['x','accX'],['y','accY'],['z','accZ']])$(id).textContent=fmt(displayedAcceleration[key]);$('accSource').textContent=m?.acceleration?'Aceleración lineal del sensor':'Incluye gravedad · no se usa para sacudidas';}
   else { for(const id of ['accX','accY','accZ'])$(id).textContent='—'; $('accSource').textContent='Aceleración null: sacudidas deshabilitadas'; }
-  $('phone').style.transform=`rotateX(${Math.max(-45,Math.min(45,normalized.beta))}deg) rotateY(${Math.max(-45,Math.min(45,-normalized.gamma))}deg) rotateZ(${normalized.alpha}deg)`;
+  $('phone').style.transform=`rotateX(${Math.max(-45,Math.min(45,normalized.beta))}deg) rotateY(${Math.max(-45,Math.min(45,normalized.gamma))}deg) rotateZ(${normalized.alpha}deg)`;
   if(neutral){const rel=relativeOrientation(normalized,neutral);$('relBeta').textContent=fmt(rel.beta);$('relGamma').textContent=fmt(rel.gamma);$('relAlpha').textContent=fmt(rel.alpha);$('compassValue').textContent=`${fmt(rel.alpha)}°`; $('compass').style.transform=`rotate(${-rel.alpha}deg)`;
     controller.setNeutral(Math.abs(rel.beta)<config.deadZoneTracksDeg/2&&Math.abs(rel.gamma)<config.deadZoneTracksDeg/2&&Math.abs(rel.alpha)<config.deadZoneCabDeg/2);
     const reading=projectVertical(m?.acceleration,normalized);const shakeCandidate=shake.update(reading,sample.now,Boolean(m?.acceleration));
