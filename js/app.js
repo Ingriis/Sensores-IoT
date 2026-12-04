@@ -12,7 +12,7 @@ let neutral=null, latest=null, catalog=[], local=true, lastOrientationCommand='D
 const pretty={AVANZAR:'AVANZAR',RETROCEDER:'RETROCEDER',GIRAR_IZQUIERDA:'GIRO DE ORUGAS IZQUIERDA',GIRAR_DERECHA:'GIRO DE ORUGAS DERECHA',GIRAR_IZQUIERDA_CABINA:'GIRO DE CABINA IZQUIERDA',GIRAR_DERECHA_CABINA:'GIRO DE CABINA DERECHA',SUBIR_HORQUILLAS:'SUBIR PALA / HORQUILLAS',BAJAR_HORQUILLAS:'BAJAR PALA / HORQUILLAS',DETENER:'DETENER'};
 const sensor=new SensorManager(onSample,(s)=>{ $('sensorState').textContent=s==='active'?'Activos':'Desactivados'; });
 const ws=new WsClient(config.wsUrl,{onState:(s)=>{status('wsStatus','wsLed',s);if(s==='online')log('WebSocket conectado; no confirma conexión con hardware.');else if(s==='reconnecting'){controller.disarm('WSS perdido');log('WSS perdido: desarmado.');}},onMessage:onWsMessage});
-const controller=new CommandController({config,onState:(s)=>{ $('armState').textContent=s; $('armState').classList.toggle('danger',s==='DESARMADO'||s==='ERROR'); },onCommand:sendCommand});
+const controller=new CommandController({config,onState:(s)=>{ $('armState').textContent=s; $('armState').classList.toggle('danger',s==='DESARMADO'||s==='ERROR'); if(s==='DESARMADO')stopButtonText(); },onCommand:sendCommand});
 function onSample(sample){latest=sample;screenAngle=sample.screenAngle;const o=sample.orientation,m=sample.motion;const valid=o&&[o.alpha,o.beta,o.gamma].every(Number.isFinite)&&performance.now()-o.t<config.staleAfterMs;
   if(!valid){controller.disarm('Orientación ausente o atrasada');return;}
   const normalized=normalizeScreen(o,screenAngle); $('alpha').textContent=fmt(o.alpha);$('beta').textContent=fmt(o.beta);$('gamma').textContent=fmt(o.gamma);
@@ -45,10 +45,14 @@ $('sensorToggle').addEventListener('click',async()=>{if(sensor.running){sensor.s
 $('calibrate').addEventListener('click',()=>{if(!latest?.orientation||performance.now()-latest.orientation.t>config.staleAfterMs){log('No se calibró: muestra de orientación ausente o atrasada.','error');return;}neutral=normalizeScreen(latest.orientation,latest.screenAngle);controller.setNeutral(true);log(`Neutral calibrado: alpha ${fmt(neutral.alpha)}°, beta ${fmt(neutral.beta)}°, gamma ${fmt(neutral.gamma)}°.`);});
 $('localMode').addEventListener('change',()=>{const nextLocal=$('localMode').checked;if(!local)controller.disarm('Cambio de modo');local=nextLocal;if(local)controller.disarm('Cambio de modo');$('modeBadge').textContent=local?'LOCAL · SIN ENVÍOS':'REST · REQUIERE AUTENTICACIÓN';$('modeBadge').className=`badge rounded-pill ${local?'text-bg-info':'text-bg-warning'}`;log(local?'Modo local activado.':'Modo REST solicitado; requiere inicio de sesión y catálogo.');});
 $('connectApi').addEventListener('click',connect);
-function holdStart(e){e.preventDefault();if(!neutral){log('Calibra neutral antes de armar.','error');return;}controller.setHeld(true);controller.setNeutral(false);$('deadman').setAttribute('aria-pressed','true');$('deadman').textContent='Control activo · suelta para detener';log('Habilitación mantenida; conserva el teléfono en neutral hasta que indique ARMADO.');}
-function holdEnd(){if(!$('deadman').matches('[aria-pressed="true"]'))return;$('deadman').setAttribute('aria-pressed','false');$('deadman').textContent='Mantén para mover';controller.disarm('Habilitación liberada');$('gesture').textContent='Neutral';log('Habilitación liberada; STOP solicitado.');}
-$('deadman').addEventListener('pointerdown',holdStart);for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave'])$('deadman').addEventListener(event,holdEnd);$('deadman').addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)&&!e.repeat)holdStart(e);});$('deadman').addEventListener('keyup',holdEnd);
-$('stop').addEventListener('click',()=>{controller.stop();$('gesture').textContent='DETENER';log('DETENER prioritario solicitado.');});
+function stopButtonText(){ $('deadman').setAttribute('aria-pressed','false');$('deadman').textContent='INICIAR MOVIMIENTO';$('deadman').setAttribute('aria-label','Iniciar control de movimiento'); }
+$('deadman').addEventListener('click',()=>{
+  if($('deadman').matches('[aria-pressed="true"]')){controller.stop('Control detenido');stopButtonText();$('gesture').textContent='Neutral';log('Control detenido; STOP solicitado.');return;}
+  if(!neutral){log('Activa y calibra los sensores en neutral antes de iniciar.','error');return;}
+  controller.setHeld(true);$('deadman').setAttribute('aria-pressed','true');$('deadman').textContent='CONTROL ACTIVO · TOCA PARA PARAR';$('deadman').setAttribute('aria-label','Control activo. Toca para detener');
+  log('Control activo. Ya puedes soltar el botón e inclinar el teléfono; toca DETENER para terminar.');
+});
+$('stop').addEventListener('click',()=>{controller.stop();stopButtonText();$('gesture').textContent='DETENER';log('DETENER prioritario solicitado.');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){controller.disarm('Página oculta');log('Página oculta: desarme local y STOP solicitado.');}});
 window.addEventListener('orientationchange',()=>{controller.disarm('Cambio de orientación');neutral=null;$('sensorNotice').textContent='Orientación de pantalla cambió: vuelve a calibrar.';log('Cambio de pantalla invalida neutral y desarma.');});
 $('clearLog').addEventListener('click',()=>$('console').replaceChildren());
