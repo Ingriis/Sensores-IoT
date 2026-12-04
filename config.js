@@ -6,6 +6,7 @@ export const CONFIG = Object.freeze({
   deadZoneTracksDeg: 15,
   deadZoneCabDeg: 20,
   stableMs: 400,
+  axisDominanceRatio: 1.2,
   invertPitch: true,
   invertTracks: true,
   invertCabin: true,
