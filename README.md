@@ -60,9 +60,9 @@ package.json
 
 | Gesto | Candidato | Umbral inicial | Comando real |
 |---|---|---:|---|
-| Inclinación hacia delante/atrás | beta relativo | 10°; estabilidad 250 ms | AVANZAR / RETROCEDER si está activo en catálogo |
-| Inclinación lateral | gamma relativo | 10°; estabilidad 250 ms | GIRAR_IZQUIERDA / GIRAR_DERECHA |
-| Giro horizontal relativo | alpha circular | 15°; estabilidad 250 ms | Solo nombre de cabina si catálogo lo publica |
+| Inclinación hacia delante/atrás | beta relativo invertido | 15°; estabilidad 400 ms | AVANZAR / RETROCEDER si está activo en catálogo |
+| Inclinación lateral | gamma relativo invertido | 15°; estabilidad 400 ms | GIRAR_IZQUIERDA / GIRAR_DERECHA |
+| Giro horizontal relativo | alpha circular invertido | 20°; estabilidad 400 ms | Solo nombre de cabina si catálogo lo publica |
 | Sacudida vertical | aceleración lineal proyectada con orientación | 5 m/s²; ventana 250 ms; bloqueo 800 ms | SUBIR_HORQUILLAS / BAJAR_HORQUILLAS; pulso 500 ms simulado |
 | Neutral, conflicto, pérdida de lectura | — | — | DETENER solicitado cuando hay sesión/canal disponible |
 
