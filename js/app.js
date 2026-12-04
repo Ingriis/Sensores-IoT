@@ -9,16 +9,16 @@ import { $, log, status } from './ui.js';
 
 const config=validateConfig(CONFIG), api=new ApiClient(config), shake=new ShakeEngine(config);
 let neutral=null, latest=null, catalog=[], local=true, screenAngle=0;
-let filtered, lastOrientationTime;
+let filtered, lastOrientationTime, waitingForOrientation=false;
 let apiReady=false, wsReady=false, commandVersion=0, pulseTimer, lastMotionTime;
 const pretty={AVANZAR:'AVANZAR',RETROCEDER:'RETROCEDER',GIRAR_IZQUIERDA:'GIRO DE ORUGAS IZQUIERDA',GIRAR_DERECHA:'GIRO DE ORUGAS DERECHA',GIRAR_IZQUIERDA_CABINA:'GIRO DE CABINA IZQUIERDA',GIRAR_DERECHA_CABINA:'GIRO DE CABINA DERECHA',SUBIR_HORQUILLAS:'SUBIR PALA / HORQUILLAS',BAJAR_HORQUILLAS:'BAJAR PALA / HORQUILLAS',DETENER:'DETENER'};
 const sensor=new SensorManager(onSample,(s)=>{ $('sensorState').textContent=s==='active'?'Activos':'Desactivados'; });
 const ws=new WsClient(config.wsUrl,{onState:(s)=>{wsReady=s==='online';status('wsStatus','wsLed',s);if(s==='online')log('WebSocket conectado; no confirma conexión con hardware.');else if(s==='reconnecting'){controller.disarm('WSS perdido');log('WSS perdido: desarmado.');}},onMessage:onWsMessage});
-const controller=new CommandController({config,onState:(s)=>{ $('armState').textContent=s; $('armState').classList.toggle('danger',s==='DESARMADO'||s==='ERROR'); if(s==='DESARMADO'){stopButtonText();clearTimeout(pulseTimer);shake.reset();} },onCommand:sendCommand});
+const controller=new CommandController({config,onState:(s)=>{ $('armState').textContent=waitingForOrientation&&controller.armed?'PAUSADO':s; $('armState').classList.toggle('danger',s==='DESARMADO'||s==='ERROR'); if(s==='DESARMADO'){stopButtonText();clearTimeout(pulseTimer);shake.reset();} },onCommand:sendCommand});
 function onSample(sample){if(sample.synthetic && !local)return;latest=sample;screenAngle=sample.screenAngle;const o=sample.orientation,m=sample.motion;const valid=o&&[o.alpha,o.beta,o.gamma].every(Number.isFinite);
   if(!o)return;
   if(!valid){controller.setNeutral(false);controller.disarm('Orientación inválida');return;}
-  if(performance.now()-o.t>=config.staleAfterMs){controller.disarm('Orientación atrasada');return;}
+  if(performance.now()-o.t>=config.staleAfterMs){pauseForOrientation();return;}
   const normalized=normalizeScreen(o,screenAngle); $('alpha').textContent=fmt(o.alpha);$('beta').textContent=fmt(o.beta);$('gamma').textContent=fmt(o.gamma);
   const displayedAcceleration=m?.acceleration||m?.includingGravity;
   if(displayedAcceleration){for(const [key,id] of [['x','accX'],['y','accY'],['z','accZ']])$(id).textContent=fmt(displayedAcceleration[key]);$('accSource').textContent=m?.acceleration?'Aceleración lineal del sensor':'Incluye gravedad · no se usa para sacudidas';}
@@ -27,6 +27,12 @@ function onSample(sample){if(sample.synthetic && !local)return;latest=sample;scr
   if(neutral){const rel=relativeOrientation(normalized,neutral);$('relBeta').textContent=fmt(rel.beta);$('relGamma').textContent=fmt(rel.gamma);$('relAlpha').textContent=fmt(rel.alpha);$('compassValue').textContent=`${fmt(rel.alpha)}°`; $('compass').style.transform=`rotate(${-rel.alpha}deg)`;
     if(controller.suspended)return;
     controller.setNeutral(Math.abs(rel.beta)<config.deadZoneTracksDeg/2&&Math.abs(rel.gamma)<config.deadZoneTracksDeg/2&&Math.abs(rel.alpha)<config.deadZoneCabDeg/2);
+    if(waitingForOrientation){
+      if(!controller.neutral||controller.busy)return;
+      waitingForOrientation=false;
+      $('armState').textContent='ARMADO';
+      log('Lectura neutral recuperada. Control disponible.');
+    }
     if(m?.t!==lastMotionTime){
       lastMotionTime=m?.t;
       const freshMotion=m && sample.now-m.t<config.staleAfterMs;
@@ -84,7 +90,7 @@ function onWsMessage(message){
   log(`Evento WSS recibido: ${detail}`);
 }
 function pulse(name,duration){
-  if(!controller.armed||controller.busy||controller.suspended)return;
+  if(!controller.armed||controller.busy||controller.suspended||waitingForOrientation)return;
   if(controller.lastSent && controller.lastSent!=='DETENER')return;
   controller.suspended=true;
   void controller.dispatch(name);
@@ -99,7 +105,7 @@ function renderCatalog(){
     button.className='btn btn-outline-info';
     button.textContent=item.nombre.replaceAll('_',' ');
     button.addEventListener('click',()=>{
-      if(!controller.held||!controller.neutral){log('Activa el control y deja el teléfono en neutral.','error');return;}
+      if(!controller.held||!controller.neutral||waitingForOrientation){log('Activa el control y deja el teléfono en neutral.','error');return;}
       pulse(item.nombre,config.simulatedPulseMs);
     });
     root.append(button);
@@ -115,6 +121,7 @@ $('localMode').addEventListener('change',()=>{const nextLocal=$('localMode').che
 $('apiRetry').addEventListener('click',connect);
 connect();
 function stopButtonText(){
+  waitingForOrientation=false;
   filtered=null;
   lastOrientationTime=undefined;
   $('deadman').setAttribute('aria-pressed','false');
@@ -140,11 +147,21 @@ deadman.addEventListener('click',()=>{
   deadman.setAttribute('aria-pressed','true');
   deadman.textContent='DESACTIVAR CONTROL';
 });
+function pauseForOrientation(){
+  if(!controller.armed||waitingForOrientation)return;
+  waitingForOrientation=true;
+  controller.setNeutral(false);
+  controller.suspended=false;
+  clearTimeout(pulseTimer);
+  shake.reset();
+  filtered=null;
+  lastOrientationTime=undefined;
+  controller.update('DETENER',performance.now());
+  if(controller.armed)$('armState').textContent='PAUSADO';
+  log('Orientación atrasada. Vuelve a neutral para continuar.');
+}
 setInterval(()=>{
-  if(controller.held&&(!latest?.orientation||performance.now()-latest.orientation.t>=config.staleAfterMs)){
-    controller.disarm('Sensores atrasados');
-    log('Desarmado por pérdida de lecturas.','error');
-  }
+  if(performance.now()-(latest?.orientation?.t??-Infinity)>=config.staleAfterMs)pauseForOrientation();
 },100);
 window.addEventListener('offline',()=>controller.disarm('Pérdida de red'));
 $('stop').addEventListener('click',()=>{controller.stop();stopButtonText();$('gesture').textContent='DETENER';log('DETENER prioritario solicitado.');});

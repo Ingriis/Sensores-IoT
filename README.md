@@ -79,7 +79,7 @@ Contraste alto, etiquetas, foco visible, botones nativos y botón DETENER accesi
 - Remota de lectura: OpenAPI, vehículo, catálogo, CORS y diagnóstico RDS consultados. Un cliente WSS independiente recibió `initial_state`.
 - Pendiente en teléfono físico: modelo, navegador, permisos, signos, calibración y sensibilidad. Orientación se expresa en grados, aceleración en m/s² y velocidad angular en grados/s. Consulta [DeviceOrientationEvent](https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent) y [DeviceMotionEvent](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent).
 - Pendiente con el vehículo físicamente desconectado: ejecutar cada comando disponible y DETENER, comparar la respuesta REST con el evento `movement` observado fuera de la app, y verificar desarme y rearme manual ante fallo de red. Cotejar código de catálogo, vehículo y hora cuando estén disponibles.
-- Para operar desde el teléfono, activa los sensores, calibra y selecciona REST explícitamente. Toca ACTIVAR CONTROL desde neutral. Toca DESACTIVAR CONTROL o DETENER para desarmar. Si falla la red, el resultado de STOP queda indeterminado. La simulación es exclusivamente local.
+- Para operar desde el teléfono, activa los sensores, calibra y selecciona REST explícitamente. Toca ACTIVAR CONTROL desde neutral. Toca DESACTIVAR CONTROL o DETENER para desarmar. Si las lecturas se atrasan, el movimiento se pausa y el control sigue activado. Vuelve a neutral con lecturas válidas para continuar. Si falla la red, el resultado de STOP queda indeterminado. La simulación es exclusivamente local.
 
 ## Integración futura con CONTROL (4.1)
 
