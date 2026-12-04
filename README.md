@@ -19,7 +19,7 @@ Fuente revisada: `frontend/assets/js/config.js`, `api.js`, `app.js`, `admin.js` 
 | Envío | `POST /vehicles/{id}/movements`, JSON `{command_id}` | Visible en `api.js`; `{id, codigo, nombre}` se consume del catálogo |
 | WSS | `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/{id}` | Socket de navegador sin cabeceras de autenticación explícitas en el cliente CONTROL |
 | Evento | `type: "movement"`, `id_vehiculo`, `codigo`, `timestamp` | Visible en `app.js`; distingue evento del dispositivo/ejecución física |
-| Salud | `GET /health`; RDS `GET /health/database` | La app actualiza el indicador RDS con la respuesta `status: available` y `database: connected` |
+| Salud | `GET /health`; RDS `GET /health/database` | La app actualiza el indicador RDS con `status: available` y `database: Amazon RDS MySQL` |
 
 El frontend enumera AVANZAR, RETROCEDER, GIRAR_IZQUIERDA, GIRAR_DERECHA, SUBIR_HORQUILLAS, BAJAR_HORQUILLAS, LUCES y SONIDO, entre otros. El catálogo activo del vehículo determina qué acciones aparecen. La fuente local no documenta códigos específicos de cabina; la app no inventa esos nombres ni códigos y bloqueará órdenes sin coincidencia exacta en el catálogo.
 
