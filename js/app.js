@@ -31,7 +31,7 @@ function onSample(sample){if(sample.synthetic && !local)return;latest=sample;scr
       if(!controller.neutral||controller.busy)return;
       waitingForOrientation=false;
       $('armState').textContent='ARMADO';
-      log('Lectura neutral recuperada. Control disponible.');
+      log('Control disponible en neutral.');
     }
     if(m?.t!==lastMotionTime){
       lastMotionTime=m?.t;
@@ -94,7 +94,7 @@ function pulse(name,duration){
   if(controller.lastSent && controller.lastSent!=='DETENER')return;
   controller.suspended=true;
   void controller.dispatch(name);
-  if(controller.held)pulseTimer=setTimeout(()=>controller.disarm('Fin del pulso'),duration);
+  if(controller.held)pulseTimer=setTimeout(()=>pauseUntilNeutral('Fin del pulso. Vuelve a neutral para continuar.'),duration);
 }
 function renderCatalog(){
   const root=$('touchControls');
@@ -147,7 +147,7 @@ deadman.addEventListener('click',()=>{
   deadman.setAttribute('aria-pressed','true');
   deadman.textContent='DESACTIVAR CONTROL';
 });
-function pauseForOrientation(){
+function pauseUntilNeutral(message){
   if(!controller.armed||waitingForOrientation)return;
   waitingForOrientation=true;
   controller.setNeutral(false);
@@ -158,7 +158,10 @@ function pauseForOrientation(){
   lastOrientationTime=undefined;
   controller.update('DETENER',performance.now());
   if(controller.armed)$('armState').textContent='PAUSADO';
-  log('Orientación atrasada. Vuelve a neutral para continuar.');
+  log(message);
+}
+function pauseForOrientation(){
+  pauseUntilNeutral('Orientación atrasada. Vuelve a neutral para continuar.');
 }
 setInterval(()=>{
   if(performance.now()-(latest?.orientation?.t??-Infinity)>=config.staleAfterMs)pauseForOrientation();
