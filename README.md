@@ -2,6 +2,10 @@
 
 Aplicación web independiente para leer Device Orientation y Device Motion, calibrar una postura neutral e interpretar candidatos de control. Arranca en modo local, desarmada, y no conecta hardware. Las solicitudes HTTP se habilitan solo tras iniciar sesión, desactivar modo local, mantener la habilitación y armar desde neutral.
 
+**Repositorio:** [Ingriis/Sensores-IoT](https://github.com/Ingriis/Sensores-IoT)  
+**Aplicación publicada:** [GitHub Pages](https://ingriis.github.io/Sensores-IoT/)  
+Pages publica la rama `main` desde la carpeta `/`.
+
 ## Contratos reconocidos en el frontend CONTROL
 
 Fuente revisada: `frontend/assets/js/config.js`, `api.js`, `app.js`, `admin.js` y `websocket.js`.
@@ -74,7 +78,7 @@ Contraste alto, etiquetas, foco visible, botones nativos y botón DETENER accesi
 - No se ha podido consultar Swagger/OpenAPI remoto desde este entorno, abrir Postman ni comprobar CORS, códigos HTTP reales o eventos en cliente WSS independiente.
 - No se ejecutaron pruebas de teléfono real; modelo, navegador, permisos, signos, aceleración y sensibilidad quedan pendientes de registrar.
 - Indicador RDS: “Sin verificar”; la app no realiza una consulta no documentada.
-- No se publicó un repositorio ni GitHub Pages. No se conectó hardware.
+- La URL Pages se abrió correctamente en navegador y no mostró errores de consola al cargar. No se conectó hardware.
 
 ## Integración futura con CONTROL (4.1)
 
