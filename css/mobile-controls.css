@@ -11,5 +11,5 @@
 }
 @media(max-height:700px) and (max-width:700px){.phone-stage{min-height:116px!important}.arm-controls #deadman,.arm-controls #stop{min-height:36px}.sensor-panel{padding:.45rem!important}.reading-group{padding:.2rem .08rem!important}.toolbar{margin-top:.25rem}.notice:not(.is-error){display:none}}
 
-#deadman{touch-action:none;user-select:none}
+#deadman{touch-action:manipulation}
 #deadman[aria-pressed="true"]{background:#ffc107;color:#151515}

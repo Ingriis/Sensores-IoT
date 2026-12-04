@@ -98,9 +98,8 @@ function renderCatalog(){
     const button=document.createElement('button');
     button.className='btn btn-outline-info';
     button.textContent=item.nombre.replaceAll('_',' ');
-    button.addEventListener('pointerdown',e=>{if(controller.held)e.preventDefault();});
     button.addEventListener('click',()=>{
-      if(!controller.held||!controller.neutral){log('Mantén la habilitación y el teléfono en neutral.','error');return;}
+      if(!controller.held||!controller.neutral){log('Activa el control y deja el teléfono en neutral.','error');return;}
       pulse(item.nombre,config.simulatedPulseMs);
     });
     root.append(button);
@@ -115,10 +114,18 @@ $('calibrate').addEventListener('click',()=>{if(!latest?.orientation||![latest.o
 $('localMode').addEventListener('change',()=>{const nextLocal=$('localMode').checked;controller.disarm('Cambio de modo');if(latest?.synthetic){latest=null;neutral=null;controller.setNeutral(false);}local=nextLocal;$('simulator').hidden=!local||!matchMedia('(pointer: fine)').matches;$('modeBadge').textContent=local?'LOCAL · SIN ENVÍOS':'REST · CONEXIÓN AUTOMÁTICA';$('modeBadge').className=`badge rounded-pill ${local?'text-bg-info':'text-bg-warning'}`;log(local?'Modo local activado.':'Modo REST seleccionado.');});
 $('apiRetry').addEventListener('click',connect);
 connect();
-function stopButtonText(){filtered=null;lastOrientationTime=undefined; $('deadman').setAttribute('aria-pressed','false'); }
+function stopButtonText(){
+  filtered=null;
+  lastOrientationTime=undefined;
+  $('deadman').setAttribute('aria-pressed','false');
+  $('deadman').textContent='ACTIVAR CONTROL';
+}
 const deadman=$('deadman');
-function hold(){
-  if(controller.held)return;
+deadman.addEventListener('click',()=>{
+  if(controller.held){
+    controller.disarm('Control desactivado');
+    return;
+  }
   if(!neutral||!controller.neutral||performance.now()-(latest?.orientation?.t??-Infinity)>=config.staleAfterMs){
     log('Calibra y vuelve a neutral para iniciar.','error');return;
   }
@@ -126,17 +133,13 @@ function hold(){
     log('El modo REST requiere sensores, API, WSS y DETENER en el catálogo.','error');return;
   }
   controller.setHeld(true);
-  controller.armIfReady();
-  if(!controller.armed){controller.setHeld(false);return;}
+  if(!controller.armIfReady()){
+    controller.disarm('Envío pendiente');
+    return;
+  }
   deadman.setAttribute('aria-pressed','true');
-}
-deadman.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;deadman.setPointerCapture(e.pointerId);hold();});
-for(const event of ['pointerup','pointercancel','lostpointercapture','blur']){
-  deadman.addEventListener(event,()=>{if(controller.held)controller.setHeld(false);});
-}
-const activationKeys=[' ','Enter'];
-deadman.addEventListener('keydown',e=>{if(activationKeys.includes(e.key)){e.preventDefault();if(!e.repeat)hold();}});
-deadman.addEventListener('keyup',e=>{if(activationKeys.includes(e.key)){e.preventDefault();if(controller.held)controller.setHeld(false);}});
+  deadman.textContent='DESACTIVAR CONTROL';
+});
 setInterval(()=>{
   if(controller.held&&(!latest?.orientation||performance.now()-latest.orientation.t>=config.staleAfterMs)){
     controller.disarm('Sensores atrasados');
@@ -151,7 +154,6 @@ if(screen.orientation?.addEventListener)screen.orientation.addEventListener('cha
 else window.addEventListener('orientationchange',screenChanged);
 $('clearLog').addEventListener('click',()=>$('console').replaceChildren());
 if(matchMedia('(pointer: fine)').matches)$('simulator').hidden=false;
-$('simulator').addEventListener('pointerdown',e=>{if(controller.held)e.preventDefault();});
 $('simulator').addEventListener('click',e=>{
   const gesture=e.target.closest('[data-sim]')?.dataset.sim;
   if(!gesture||!local)return;
