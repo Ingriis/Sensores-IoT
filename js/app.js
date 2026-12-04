@@ -156,6 +156,7 @@ function pauseUntilNeutral(message){
   shake.reset();
   filtered=null;
   lastOrientationTime=undefined;
+  void controller.dispatch('DETENER');
   controller.update('DETENER',performance.now());
   if(controller.armed)$('armState').textContent='PAUSADO';
   log(message);
