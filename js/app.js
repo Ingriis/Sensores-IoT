@@ -1,6 +1,6 @@
 import { CONFIG, validateConfig } from '../config.js?v=sensor-tuning-2';
 import { SensorManager } from './sensor-manager.js';
-import { wrapDegrees, relativeOrientation, orientationCandidate } from './orientation-engine.js?v=sensor-tuning-2';
+import { wrapDegrees, relativeOrientation, orientationCandidate } from './orientation-engine.js?v=axis-dominance-1';
 import { ShakeEngine } from './shake-engine.js';
 import { CommandController } from './command-controller.js';
 import { ApiClient } from './api-client.js?v=rds-health-2';
