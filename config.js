@@ -8,7 +8,7 @@ export const CONFIG = Object.freeze({
   stableMs: 400,
   axisDominanceRatio: 1.2,
   invertPitch: true,
-  invertTracks: true,
+  invertTracks: false,
   invertCabin: false,
   shakeThresholdMps2: 5,
   shakeWindowMs: 250,
