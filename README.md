@@ -19,7 +19,7 @@ Fuente revisada: `frontend/assets/js/config.js`, `api.js`, `app.js`, `admin.js` 
 | Envío | `POST /vehicles/{id}/movements`, JSON `{command_id}` | Visible en `api.js`; `{id, codigo, nombre}` se consume del catálogo |
 | WSS | `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/{id}` | Socket de navegador sin cabeceras de autenticación explícitas en el cliente CONTROL |
 | Evento | `type: "movement"`, `id_vehiculo`, `codigo`, `timestamp` | Visible en `app.js`; distingue evento del dispositivo/ejecución física |
-| Salud | `GET /health`; RDS `GET /health/database` | RDS se muestra “Sin verificar” porque la práctica usa solo la comprobación API mínima |
+| Salud | `GET /health`; RDS `GET /health/database` | La app actualiza el indicador RDS con la respuesta `status: available` y `database: connected` |
 
 El frontend enumera AVANZAR, RETROCEDER, GIRAR_IZQUIERDA, GIRAR_DERECHA, SUBIR_HORQUILLAS, BAJAR_HORQUILLAS, LUCES y SONIDO, entre otros. El catálogo activo del vehículo determina qué acciones aparecen. La fuente local no documenta códigos específicos de cabina; la app no inventa esos nombres ni códigos y bloqueará órdenes sin coincidencia exacta en el catálogo.
 
@@ -78,7 +78,7 @@ Contraste alto, etiquetas, foco visible, botones nativos y botón DETENER accesi
 - Verificación local ejecutada: `npm test` (5/5 pasan) y `node --check` en los módulos ES.
 - No se ha podido consultar Swagger/OpenAPI remoto desde este entorno, abrir Postman ni comprobar CORS, códigos HTTP reales o eventos en cliente WSS independiente.
 - No se ejecutaron pruebas de teléfono real; modelo, navegador, permisos, signos, aceleración y sensibilidad quedan pendientes de registrar.
-- Indicador RDS: “Sin verificar”; la app no realiza una consulta no documentada.
+- El indicador RDS se consulta con `GET /health/database`; si la verificación falla, el estado queda como “Verificación fallida”.
 - La URL Pages se abrió correctamente en navegador y no mostró errores de consola al cargar. No se conectó hardware.
 
 ## Integración futura con CONTROL (4.1)
