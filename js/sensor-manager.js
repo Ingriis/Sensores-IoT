@@ -10,6 +10,8 @@ export class SensorManager {
     if((await Promise.all(requests)).some((result)=>result!=='granted'))throw new Error('Permiso de sensores denegado.');
     if (!('DeviceOrientationEvent' in window) && !('ondeviceorientation' in window)) throw new Error('DeviceOrientation no está disponible.');
     if (!('DeviceMotionEvent' in window) && !('ondevicemotion' in window)) throw new Error('DeviceMotion no está disponible.');
+    this.orientation=null;
+    this.motion=null;
     this.orientationHandler = (e) => { this.orientation = { alpha:e.alpha, beta:e.beta, gamma:e.gamma, t:performance.now() }; this.emit(); };
     this.motionHandler = (e) => { this.motion = { acceleration:e.acceleration, includingGravity:e.accelerationIncludingGravity, rotationRate:e.rotationRate, t:performance.now() }; this.emit(); };
     window.addEventListener('deviceorientation', this.orientationHandler); window.addEventListener('devicemotion', this.motionHandler);

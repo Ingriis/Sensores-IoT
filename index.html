@@ -9,7 +9,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="./css/styles.css" rel="stylesheet">
   <link href="./css/overrides.css" rel="stylesheet">
-  <link href="./css/mobile-controls.css?v=compact-controls-2" rel="stylesheet">
+  <link href="./css/mobile-controls.css?v=hold-control-1" rel="stylesheet">
 </head>
 <body>
   <header class="topbar"><h1>Control sensorial</h1><span id="modeBadge" class="badge rounded-pill text-bg-info">LOCAL</span></header>
@@ -18,9 +18,9 @@
     <div class="row g-3">
       <section class="col-12"><div class="panel sensor-panel">
         <div class="section-heading"><h2>Sensores</h2><span id="sensorState" class="state-pill">Desactivados</span></div>
-        <div class="arm-controls"><span id="armState" class="state-pill danger">DESARMADO</span><button id="deadman" class="btn btn-outline-warning" aria-pressed="false" aria-label="Iniciar control de movimiento">INICIAR MOVIMIENTO</button><button id="stop" class="btn btn-danger stop-button" accesskey="s">DETENER</button></div>
-        <p id="armHelp" class="muted arm-help">Toca para iniciar; inclina el teléfono para mover el demo. Toca DETENER para terminar.</p>
-        <div class="command-summary live-summary" aria-live="polite"><div><small>Gesto</small><b id="gesture">Neutral</b></div><div><small>Comando</small><b id="command">—</b></div></div>
+        <div class="arm-controls"><span id="armState" class="state-pill danger">DESARMADO</span><button id="deadman" class="btn btn-outline-warning" aria-pressed="false" aria-describedby="armHelp">MANTÉN PULSADO</button><button id="stop" class="btn btn-danger stop-button" accesskey="s">DETENER</button></div>
+        <p id="armHelp" class="muted arm-help">Mantén pulsado desde neutral para mover. Suelta para detener.</p>
+        <div class="command-summary live-summary" aria-live="polite"><div><small>Gesto</small><b id="gesture">Neutral</b></div><div><small>Comando</small><b id="command">—</b></div><div><small>Respuesta HTTP</small><b id="httpResult">—</b></div><div><small>Último evento WSS</small><b id="lastEvent">—</b></div></div>
         <div class="sensor-layout">
           <div class="phone-stage" aria-label="Representación del teléfono y sus ejes"><span class="axis-label axis-z">Z · α</span><span class="axis-label axis-x">X · β</span><span class="axis-label axis-y">Y · γ</span><div id="phone" class="phone"><div class="phone-camera"></div><div class="phone-screen"><span id="compass">N ↑</span><small>NEUTRAL</small></div></div><div class="compass-read">Relativo <b id="compassValue">—°</b></div></div>
           <div class="readings">
@@ -38,7 +38,6 @@
     </div>
   </main>
   <footer>Ingrid Hernández Gómez · Control local de sensores · No confirma ejecución física.</footer>
-  <script type="module" src="./js/app.js?v=tracks-right-1"></script>
+  <script type="module" src="./js/app.js?v=control-mantenido"></script>
 </body>
 </html>
-

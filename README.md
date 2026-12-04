@@ -2,26 +2,23 @@
 
 Aplicación web independiente para leer Device Orientation y Device Motion, calibrar una postura neutral e interpretar candidatos de control. Al abrir consulta el catálogo del vehículo y conecta WSS automáticamente sin credenciales; si la API no responde, conserva el modo local y muestra «Reintentar». Las órdenes REST no se envían hasta que el usuario inicia explícitamente el movimiento.
 
-**Repositorio:** [Ingriis/Sensores-IoT](https://github.com/Ingriis/Sensores-IoT)  
-**Aplicación publicada:** [GitHub Pages](https://ingriis.github.io/Sensores-IoT/)  
+**Repositorio:** [Ingriis/Sensores-IoT](https://github.com/Ingriis/Sensores-IoT)
+**Aplicación publicada:** [GitHub Pages](https://ingriis.github.io/Sensores-IoT/)
 Pages publica la rama `main` desde la carpeta `/`.
 
-## Contratos reconocidos en el frontend CONTROL
+## Contratos verificados
 
-Fuente revisada: `frontend/assets/js/config.js`, `api.js`, `app.js`, `admin.js` y `websocket.js`.
+[Swagger](https://vehiculo-iot-ingrid.duckdns.org/docs) · [OpenAPI](https://vehiculo-iot-ingrid.duckdns.org/openapi.json)
 
-| Recurso | Contrato visible en CONTROL | Estado de validación |
-|---|---|---|
-| API | `https://vehiculo-iot-ingrid.duckdns.org` | Configurado localmente; OpenAPI remoto no estuvo disponible durante esta revisión |
-| Vehículo de prueba | `1` | Confirmado por la usuaria; mantener el hardware desconectado |
-| Catálogo | `GET /vehicles/{id}/commands` | La app resuelve `id`, `codigo`, `nombre` y `activo` del catálogo recibido |
-| Inicio de sesión | No requerido por el backend según confirmación de la usuaria; flujo legado `POST /auth/login` ya no se usa | La app consulta el catálogo sin credenciales; confirmar CORS y permisos de escritura en backend |
-| Envío | `POST /vehicles/{id}/movements`, JSON `{command_id}` | Visible en `api.js`; `{id, codigo, nombre}` se consume del catálogo |
-| WSS | `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/{id}` | Socket de navegador sin cabeceras de autenticación explícitas en el cliente CONTROL |
-| Evento | `type: "movement"`, `id_vehiculo`, `codigo`, `timestamp` | Visible en `app.js`; distingue evento del dispositivo/ejecución física |
-| Salud | `GET /health`; RDS `GET /health/database` | La app actualiza el indicador RDS con `status: available` y `database: Amazon RDS MySQL` |
+| Recurso | Contrato |
+|---|---|
+| Vehículo | `GET /vehicles/1`, HTTP 200. El backend identifica el vehículo 1 como Carretilla Elevadora IoT. |
+| Catálogo | `GET /vehicles/1/commands`, HTTP 200. Campos observados: `id_comando`, `id_vehiculo`, `nombre`, `codigo`, `activo`. |
+| Envío | `POST /vehicles/1/movements`, JSON `{"command_id":9}` para DETENER. OpenAPI documenta HTTP 201 con objeto JSON y 422 para validación. El contrato no declara autenticación para esta operación. |
+| WSS | `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/1`. Se observó `initial_state` al conectar. CONTROL consume eventos `movement` con `id_vehiculo`, `codigo` y `timestamp`. |
+| Salud | `GET /health`; `GET /health/database` respondió `status: available` y `database: Amazon RDS MySQL`. |
 
-El frontend enumera AVANZAR, RETROCEDER, GIRAR_IZQUIERDA, GIRAR_DERECHA, SUBIR_HORQUILLAS, BAJAR_HORQUILLAS, LUCES y SONIDO, entre otros. El catálogo activo del vehículo determina qué acciones aparecen. La fuente local no documenta códigos específicos de cabina; la app no inventa esos nombres ni códigos y bloqueará órdenes sin coincidencia exacta en el catálogo.
+El preflight de escritura devolvió HTTP 200 y autorizó el origen `https://ingriis.github.io`. El catálogo no incluye giros de cabina. Esos gestos se pueden observar en modo local y se bloquean en REST. La API de este vehículo usa nombres de horquillas.
 
 ## Archivos
 
@@ -60,15 +57,17 @@ package.json
 
 | Gesto | Candidato | Umbral inicial | Comando real |
 |---|---|---:|---|
-| Inclinación hacia delante/atrás | beta relativo invertido | 15°; estabilidad 400 ms | AVANZAR / RETROCEDER si está activo en catálogo |
-| Inclinación lateral | gamma relativo invertido | 15°; estabilidad 400 ms | GIRAR_IZQUIERDA / GIRAR_DERECHA |
-| Giro horizontal relativo | alpha circular invertido | 20°; estabilidad 400 ms | Solo nombre de cabina si catálogo lo publica |
-| Sacudida vertical | aceleración lineal proyectada con orientación | 5 m/s²; ventana 250 ms; bloqueo 800 ms | SUBIR_HORQUILLAS / BAJAR_HORQUILLAS; pulso 500 ms simulado |
-| Neutral, conflicto, pérdida de lectura | — | — | DETENER solicitado cuando hay sesión/canal disponible |
+| Inclinación hacia delante/atrás | beta relativo invertido | 15°; estabilidad 400 ms | AVANZAR / RETROCEDER · códigos 1 / 2 |
+| Inclinación lateral | gamma relativo | 15°; estabilidad 400 ms | GIRAR_IZQUIERDA / GIRAR_DERECHA · códigos 3 / 4 |
+| Giro horizontal relativo | alpha circular | 20°; estabilidad 400 ms | Sin códigos de cabina en el catálogo del vehículo 1 |
+| Sacudida vertical | aceleración lineal proyectada con orientación | 5 m/s²; ventana 100–250 ms; bloqueo 800 ms | SUBIR_HORQUILLAS / BAJAR_HORQUILLAS · códigos 5 / 6; pulso 500 ms simulado |
+| Neutral, conflicto, pérdida de lectura | — | — | DETENER · código 9 · solicitado cuando hay sesión/canal disponible |
 
 `accelerationIncludingGravity` no se usa como aceleración lineal ni como base de sacudidas: no se habilitó una estimación de gravedad sin validación en teléfono real. Con `acceleration === null`, la función queda sin datos y no dispara. La proyección vertical requiere validación física antes de considerar fiables los signos.
 
 Si varios ejes superan su umbral, se usa el más dominante cuando excede al segundo por un factor de 1.2; movimientos diagonales equilibrados siguen solicitando DETENER.
+
+Controles táctiles del catálogo (códigos): CAMBIAR_VELOCIDAD (7), LUCES (8), ENCENDER_AUTO (11), SONIDO (12), ACTIVAR_CRUCERO (13), AVANZAR_IZQUIERDA (14), AVANZAR_DERECHA (15), RETROCEDER_IZQUIERDA (16), RETROCEDER_DERECHA (17). El cliente envía el ID de catálogo, que puede diferir del código.
 
 ## Accesibilidad y seguridad
 
@@ -76,14 +75,12 @@ Contraste alto, etiquetas, foco visible, botones nativos y botón DETENER accesi
 
 ## Validación y limitaciones actuales
 
-- Se incluyen muestras sintéticas para neutral, ruido, cruce 359°/0°, sacudida/frenado, conflicto y deduplicación de solicitudes.
-- Verificación local ejecutada: `npm test` (5/5 pasan) y `node --check` en los módulos ES.
-- No se ha podido consultar Swagger/OpenAPI remoto desde este entorno, abrir Postman ni comprobar CORS, códigos HTTP reales o eventos en cliente WSS independiente.
-- No se ejecutaron pruebas de teléfono real; modelo, navegador, permisos, signos, aceleración y sensibilidad quedan pendientes de registrar.
-- El indicador RDS se consulta con `GET /health/database`; si la verificación falla, el estado queda como “Verificación fallida”.
-- La URL Pages se abrió correctamente en navegador y no mostró errores de consola al cargar. No se conectó hardware.
+- Automatizada: `npm test` valida zona muerta, cruce 359°/0°, conflicto, sacudida y frenado, y arbitraje STOP.
+- Remota de lectura: OpenAPI, vehículo, catálogo, CORS y diagnóstico RDS consultados. Un cliente WSS independiente recibió `initial_state`.
+- Pendiente en teléfono físico: modelo, navegador, permisos, signos, calibración y sensibilidad. Orientación se expresa en grados, aceleración en m/s² y velocidad angular en grados/s. Consulta [DeviceOrientationEvent](https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent) y [DeviceMotionEvent](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent).
+- Pendiente con el vehículo físicamente desconectado: ejecutar cada comando disponible y DETENER, comparar la respuesta REST con el evento `movement` observado fuera de la app, y verificar desarme y rearme manual ante fallo de red. Cotejar código de catálogo, vehículo y hora cuando estén disponibles.
+- Para operar desde el teléfono, activa los sensores, calibra y selecciona REST explícitamente. Mantén pulsado desde neutral; suelta para desarmar. Si falla la red, el resultado de STOP queda indeterminado. La simulación es exclusivamente local.
 
 ## Integración futura con CONTROL (4.1)
 
-Importar los motores puros y el controlador desde el módulo de sensores junto a los controles manuales y visión por computadora. Implementar una selección exclusiva de fuente de control; al cambiarla, desarmar y pedir STOP al adaptador REST compartido. Mantener un único catálogo/API cliente, una sola arbitraje de comandos y la seguridad de hardware/watchdog fuera del navegador. No se modificó CONTROL ni 5.1 en esta práctica.
-
+Importar los motores puros y el controlador desde el módulo de sensores junto a los controles manuales y visión por computadora. Implementar una selección exclusiva de fuente de control; al cambiarla, desarmar y pedir STOP al adaptador REST compartido. Mantener un único catálogo/API cliente, un solo arbitraje de comandos y la seguridad de hardware/watchdog fuera del navegador. No se modificó CONTROL ni 5.1 en esta práctica.
