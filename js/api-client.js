@@ -8,6 +8,7 @@ export class ApiClient {
     } catch(error) { if(error.name==='AbortError') throw new Error('Timeout HTTP; abortar no confirma cancelación en el servidor.'); throw error; } finally { clearTimeout(timer); }
   }
   async catalog(vehicleId=this.config.vehicleId) { return (await this.request(`/vehicles/${encodeURIComponent(vehicleId)}/commands`)).data; }
+  async databaseHealth() { return (await this.request('/health/database')).data; }
   sendCommand(vehicleId,commandId) { return this.request(`/vehicles/${encodeURIComponent(vehicleId)}/movements`,{method:'POST',body:JSON.stringify({command_id:commandId})}); }
 }
 
