@@ -1,0 +1,1 @@
+.simulator{margin-top:1rem;padding:.8rem;border:1px dashed #4dd0e1;border-radius:12px;background:#10232c;color:#b8eaf0;font-size:.8rem}.simulator[hidden]{display:none}.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.4rem;margin-top:.6rem}
