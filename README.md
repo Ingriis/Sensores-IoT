@@ -1,6 +1,6 @@
 # Práctica 5.2 · Control sensorial IoT
 
-Aplicación web independiente para leer Device Orientation y Device Motion, calibrar una postura neutral e interpretar candidatos de control. Al abrir consulta `/health`; para autenticarse, carga el catálogo del vehículo y conectar WSS basta ingresar usuario/contraseña y tocar «Conectar API». La sesión no se conserva tras cerrar o recargar la página. Las credenciales y token no se guardan. Una vez conectada, cambia a REST automáticamente; no envía órdenes hasta tocar «INICIAR MOVIMIENTO».
+Aplicación web independiente para leer Device Orientation y Device Motion, calibrar una postura neutral e interpretar candidatos de control. Al abrir consulta el catálogo del vehículo y conecta WSS automáticamente sin credenciales; si la API no responde, conserva el modo local y muestra «Reintentar». Las órdenes REST no se envían hasta que el usuario inicia explícitamente el movimiento.
 
 **Repositorio:** [Ingriis/Sensores-IoT](https://github.com/Ingriis/Sensores-IoT)  
 **Aplicación publicada:** [GitHub Pages](https://ingriis.github.io/Sensores-IoT/)  
@@ -15,7 +15,7 @@ Fuente revisada: `frontend/assets/js/config.js`, `api.js`, `app.js`, `admin.js` 
 | API | `https://vehiculo-iot-ingrid.duckdns.org` | Configurado localmente; OpenAPI remoto no estuvo disponible durante esta revisión |
 | Vehículo de prueba | `1` | Confirmado por la usuaria; mantener el hardware desconectado |
 | Catálogo | `GET /vehicles/{id}/commands` | La app resuelve `id`, `codigo`, `nombre` y `activo` del catálogo recibido |
-| Inicio de sesión | `POST /auth/login`, JSON `{username,password}`, respuesta con `access_token`; siguientes solicitudes con `Authorization: Bearer` | Visible en `api.js`; validar esquema con OpenAPI al recuperar acceso |
+| Inicio de sesión | No requerido por el backend según confirmación de la usuaria; flujo legado `POST /auth/login` ya no se usa | La app consulta el catálogo sin credenciales; confirmar CORS y permisos de escritura en backend |
 | Envío | `POST /vehicles/{id}/movements`, JSON `{command_id}` | Visible en `api.js`; `{id, codigo, nombre}` se consume del catálogo |
 | WSS | `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/{id}` | Socket de navegador sin cabeceras de autenticación explícitas en el cliente CONTROL |
 | Evento | `type: "movement"`, `id_vehiculo`, `codigo`, `timestamp` | Visible en `app.js`; distingue evento del dispositivo/ejecución física |
@@ -70,7 +70,7 @@ package.json
 
 ## Accesibilidad y seguridad
 
-Contraste alto, etiquetas, foco visible, botones nativos y botón DETENER accesible por teclado (`S`). La aplicación no guarda contraseña ni token, no abre MySQL, no retransmite muestras y no reporta confirmación física. Los eventos WSS indican un mensaje recibido, no que el vehículo ejecutó un movimiento. Una desconexión desarma la sesión local; una orden STOP remota no puede garantizarse sin red. Watchdog y duración física de motores deben vivir en el dispositivo.
+Contraste alto, etiquetas, foco visible, botones nativos y botón DETENER accesible por teclado (`S`). La aplicación no usa ni guarda contraseña/token, no abre MySQL, no retransmite muestras y no reporta confirmación física. Los eventos WSS indican un mensaje recibido, no que el vehículo ejecutó un movimiento. Una desconexión desarma la sesión local; una orden STOP remota no puede garantizarse sin red. Watchdog y duración física de motores deben vivir en el dispositivo.
 
 ## Validación y limitaciones actuales
 
