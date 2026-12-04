@@ -1,6 +1,6 @@
 # Práctica 5.2 · Control sensorial IoT
 
-Aplicación web independiente para leer Device Orientation y Device Motion, calibrar una postura neutral e interpretar candidatos de control. Arranca en modo local, desarmada, y no conecta hardware. Las solicitudes HTTP se habilitan solo tras iniciar sesión, desactivar modo local, mantener la habilitación y armar desde neutral.
+Aplicación web independiente para leer Device Orientation y Device Motion, calibrar una postura neutral e interpretar candidatos de control. Al abrir consulta `/health`; para autenticarse, carga el catálogo del vehículo y conectar WSS basta ingresar usuario/contraseña y tocar «Conectar API». La sesión no se conserva tras cerrar o recargar la página. Las credenciales y token no se guardan. Una vez conectada, cambia a REST automáticamente; no envía órdenes hasta tocar «INICIAR MOVIMIENTO».
 
 **Repositorio:** [Ingriis/Sensores-IoT](https://github.com/Ingriis/Sensores-IoT)  
 **Aplicación publicada:** [GitHub Pages](https://ingriis.github.io/Sensores-IoT/)  
