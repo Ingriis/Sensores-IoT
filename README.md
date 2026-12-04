@@ -68,6 +68,8 @@ package.json
 
 `accelerationIncludingGravity` no se usa como aceleración lineal ni como base de sacudidas: no se habilitó una estimación de gravedad sin validación en teléfono real. Con `acceleration === null`, la función queda sin datos y no dispara. La proyección vertical requiere validación física antes de considerar fiables los signos.
 
+Si varios ejes superan su umbral, se usa el más dominante cuando excede al segundo por un factor de 1.2; movimientos diagonales equilibrados siguen solicitando DETENER.
+
 ## Accesibilidad y seguridad
 
 Contraste alto, etiquetas, foco visible, botones nativos y botón DETENER accesible por teclado (`S`). La aplicación no usa ni guarda contraseña/token, no abre MySQL, no retransmite muestras y no reporta confirmación física. Los eventos WSS indican un mensaje recibido, no que el vehículo ejecutó un movimiento. Una desconexión desarma la sesión local; una orden STOP remota no puede garantizarse sin red. Watchdog y duración física de motores deben vivir en el dispositivo.
