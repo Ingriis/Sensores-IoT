@@ -13,8 +13,9 @@ const pretty={AVANZAR:'AVANZAR',RETROCEDER:'RETROCEDER',GIRAR_IZQUIERDA:'GIRO DE
 const sensor=new SensorManager(onSample,(s)=>{ $('sensorState').textContent=s==='active'?'Activos':'Desactivados'; });
 const ws=new WsClient(config.wsUrl,{onState:(s)=>{status('wsStatus','wsLed',s);if(s==='online')log('WebSocket conectado; no confirma conexión con hardware.');else if(s==='reconnecting'){controller.disarm('WSS perdido');log('WSS perdido: desarmado.');}},onMessage:onWsMessage});
 const controller=new CommandController({config,onState:(s)=>{ $('armState').textContent=s; $('armState').classList.toggle('danger',s==='DESARMADO'||s==='ERROR'); if(s==='DESARMADO')stopButtonText(); },onCommand:sendCommand});
-function onSample(sample){latest=sample;screenAngle=sample.screenAngle;const o=sample.orientation,m=sample.motion;const valid=o&&[o.alpha,o.beta,o.gamma].every(Number.isFinite)&&performance.now()-o.t<config.staleAfterMs;
-  if(!valid){controller.disarm('Orientación ausente o atrasada');return;}
+function onSample(sample){latest=sample;screenAngle=sample.screenAngle;const o=sample.orientation,m=sample.motion;const valid=o&&[o.alpha,o.beta,o.gamma].every(Number.isFinite);
+  if(!valid){controller.disarm('Orientación inválida');return;}
+  if(performance.now()-o.t>=config.staleAfterMs)return;
   const normalized=normalizeScreen(o,screenAngle); $('alpha').textContent=fmt(o.alpha);$('beta').textContent=fmt(o.beta);$('gamma').textContent=fmt(o.gamma);
   const displayedAcceleration=m?.acceleration||m?.includingGravity;
   if(displayedAcceleration){for(const [key,id] of [['x','accX'],['y','accY'],['z','accZ']])$(id).textContent=fmt(displayedAcceleration[key]);$('accSource').textContent=m?.acceleration?'Aceleración lineal del sensor':'Incluye gravedad · no se usa para sacudidas';}
