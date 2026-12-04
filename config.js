@@ -3,9 +3,12 @@ export const CONFIG = Object.freeze({
   vehicleId: '1',
   wsUrl: 'wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/1',
   staleAfterMs: 1000,
-  deadZoneTracksDeg: 10,
-  deadZoneCabDeg: 15,
-  stableMs: 250,
+  deadZoneTracksDeg: 15,
+  deadZoneCabDeg: 20,
+  stableMs: 400,
+  invertPitch: true,
+  invertTracks: true,
+  invertCabin: true,
   shakeThresholdMps2: 5,
   shakeWindowMs: 250,
   shakeLockoutMs: 800,
@@ -20,3 +23,4 @@ export function validateConfig(config = CONFIG) {
   if (!/^\d+$/.test(String(config.vehicleId))) throw new Error('ID de vehículo no válido.');
   return config;
 }
+
