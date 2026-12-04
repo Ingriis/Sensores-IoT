@@ -51,7 +51,7 @@ function stopButtonText(){ $('deadman').setAttribute('aria-pressed','false');$('
 $('deadman').addEventListener('click',()=>{
   if($('deadman').matches('[aria-pressed="true"]')){controller.stop('Control detenido');stopButtonText();$('gesture').textContent='Neutral';log('Control detenido; STOP solicitado.');return;}
   if(!neutral){log('Activa y calibra los sensores en neutral antes de iniciar.','error');return;}
-  controller.setHeld(true);$('deadman').setAttribute('aria-pressed','true');$('deadman').textContent='CONTROL ACTIVO · TOCA PARA PARAR';$('deadman').setAttribute('aria-label','Control activo. Toca para detener');
+  controller.setHeld(true);$('deadman').setAttribute('aria-pressed','true');$('deadman').textContent='ACTIVO · TOCA';$('deadman').setAttribute('aria-label','Control activo. Toca para detener');
   log('Control activo. Ya puedes soltar el botón e inclinar el teléfono; toca DETENER para terminar.');
 });
 $('stop').addEventListener('click',()=>{controller.stop();stopButtonText();$('gesture').textContent='DETENER';log('DETENER prioritario solicitado.');});
