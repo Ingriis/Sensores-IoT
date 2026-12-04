@@ -30,6 +30,7 @@ index.html
 config.js
 css/styles.css
 css/overrides.css
+css/mobile-controls.css
 js/app.js
 js/sensor-manager.js
 js/orientation-engine.js
