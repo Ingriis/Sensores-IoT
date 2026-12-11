@@ -1,6 +1,6 @@
 import { CONFIG, validateConfig } from '../config.js?v=cabin-right-2';
 import { SensorManager } from './sensor-manager.js';
-import { wrapDegrees, relativeOrientation, orientationCandidate } from './orientation-engine.js?v=axis-dominance-1';
+import { wrapDegrees, relativeOrientation, orientationCandidate } from './orientation-engine.js?v=combined-drive-1';
 import { ShakeEngine } from './shake-engine.js';
 import { CommandController } from './command-controller.js';
 import { ApiClient } from './api-client.js?v=command-id-fix-1';
@@ -10,7 +10,7 @@ import { $, log, status } from './ui.js?v=service-strip';
 const config=validateConfig(CONFIG), api=new ApiClient(config), shake=new ShakeEngine(config);
 let neutral=null, latest=null, catalog=[], lastOrientationCommand='DETENER', screenAngle=0;
 let socketOnline=false;
-const pretty={AVANZAR:'AVANZAR',RETROCEDER:'RETROCEDER',GIRAR_IZQUIERDA:'GIRO DE ORUGAS IZQUIERDA',GIRAR_DERECHA:'GIRO DE ORUGAS DERECHA',GIRAR_IZQUIERDA_CABINA:'GIRO DE CABINA IZQUIERDA',GIRAR_DERECHA_CABINA:'GIRO DE CABINA DERECHA',SUBIR_HORQUILLAS:'SUBIR PALA / HORQUILLAS',BAJAR_HORQUILLAS:'BAJAR PALA / HORQUILLAS',DETENER:'DETENER'};
+const pretty={AVANZAR:'AVANZAR',RETROCEDER:'RETROCEDER',AVANZAR_IZQUIERDA:'AVANZAR · IZQUIERDA',AVANZAR_DERECHA:'AVANZAR · DERECHA',RETROCEDER_IZQUIERDA:'RETROCEDER · IZQUIERDA',RETROCEDER_DERECHA:'RETROCEDER · DERECHA',SUBIR_HORQUILLAS:'SUBIR PALA / HORQUILLAS',BAJAR_HORQUILLAS:'BAJAR PALA / HORQUILLAS',LUCES:'LUCES',SONIDO:'SONIDO',ENCENDER:'ENCENDER',APAGAR:'APAGAR',DETENER:'DETENER'};
 const sensor=new SensorManager(onSample,(s)=>{ $('sensorState').textContent=s==='active'?'Activos':'Desactivados'; });
 const ws=new WsClient(config.wsUrl,{onState:(s)=>{socketOnline=s==='online';status('wsStatus','wsLed',s);if(socketOnline)log('WebSocket conectado; no confirma conexión con hardware.');else if(s==='reconnecting'){controller.disarm('WSS perdido');log('WSS perdido: desarmado.');}},onMessage:onWsMessage});
 const controller=new CommandController({config,onState:(s)=>{ $('armState').textContent=s; $('armState').classList.toggle('danger',s==='DESARMADO'||s==='ERROR'); if(s==='DESARMADO')stopButtonText(); },onCommand:sendCommand});
@@ -42,7 +42,7 @@ async function sendCommand(name){$('command').textContent=pretty[name]||name;
   catch(e){controller.disarm('Fallo al enviar comando');if(e.status){status('apiStatus','apiLed','Conectada');showApiError(`Comando rechazado (HTTP ${e.status}): ${e.message}`);}else{status('apiStatus','apiLed','Error de conexión');showApiError(`Error de conexión API: ${e.message}`);}log(`Error REST: ${e.message}`,'error');}
 }
 function onWsMessage(message){if(message.type==='movement'&&Number(message.id_vehiculo)!==Number(config.vehicleId))return;const detail=message.type==='movement'?`movement · vehículo ${message.id_vehiculo} · código ${message.codigo} · ${message.timestamp||'sin hora'}`:JSON.stringify(message).slice(0,180);log(`Evento WSS recibido: ${detail}`);}
-function renderCatalog(){const root=$('touchControls');root.replaceChildren();const movements=catalog.filter(c=>!['DETENER','AVANZAR','RETROCEDER','GIRAR_IZQUIERDA','GIRAR_DERECHA'].includes(c.nombre)&&Number(c.activo)!==0);if(!movements.length){root.textContent='Sin comandos restantes disponibles en el catálogo.';return;}for(const item of movements){const b=document.createElement('button');b.className='btn btn-outline-info';b.textContent=item.nombre.replaceAll('_',' ');b.addEventListener('click',async()=>{if(!controller.armed){log('Toca INICIAR MOVIMIENTO y deja el teléfono en neutral para armar los controles táctiles.','error');return;}await sendCommand(item.nombre);});root.append(b);}}
+function renderCatalog(){const root=$('touchControls');root.replaceChildren();const excluded=['DETENER','AVANZAR','RETROCEDER','GIRAR_IZQUIERDA','GIRAR_DERECHA','GIRAR_IZQUIERDA_CABINA','GIRAR_DERECHA_CABINA'];const movements=catalog.filter(c=>!excluded.includes(c.nombre)&&Number(c.activo)!==0);if(!movements.length){root.textContent='Sin comandos restantes disponibles en el catálogo.';return;}for(const item of movements){const b=document.createElement('button');b.className='btn btn-outline-info';b.textContent=pretty[item.nombre]||item.nombre.replaceAll('_',' ');b.addEventListener('click',async()=>{if(!controller.armed){log('Toca INICIAR MOVIMIENTO y deja el teléfono en neutral para armar los controles táctiles.','error');return;}await sendCommand(item.nombre);});root.append(b);}}
 async function refreshRds(){status('rdsStatus','rdsLed','Verificando…');try{const result=await api.databaseHealth();const connected=result?.status==='available'&&result?.database==='Amazon RDS MySQL';status('rdsStatus','rdsLed',connected?'Activo · conectado':'No disponible');}catch{status('rdsStatus','rdsLed','Verificación fallida');}}
 function showApiError(message){$('sensorNotice').textContent=message;$('sensorNotice').classList.add('is-error');}
 async function connect(){
