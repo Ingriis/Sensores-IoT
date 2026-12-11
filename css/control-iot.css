@@ -1,0 +1,142 @@
+:root {
+  --bg: var(--control-bg, #080c19);
+  --line: var(--control-line, #254055);
+  --cyan: var(--control-cyan, #22e3ed);
+  --muted: var(--control-muted, #a1b1c7);
+}
+
+body {
+  min-height: 100dvh;
+  background: linear-gradient(#1e3b4a22 1px, transparent 1px),
+    linear-gradient(90deg, #1e3b4a22 1px, transparent 1px),
+    radial-gradient(ellipse at top, #123145, var(--bg) 65%);
+  background-size: 32px 32px, 32px 32px, auto;
+  color: var(--control-text, #f3f7ff);
+  font-family: var(--control-font, 'Pixelify Sans', system-ui, sans-serif);
+}
+
+.topbar {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  padding-inline: .75rem;
+  gap: .5rem;
+  border-color: var(--line);
+}
+
+.topbar h1 {
+  color: var(--cyan);
+  font-size: clamp(1.1rem, 3vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 16px #22e3ed43;
+}
+
+.unit-label {
+  margin: .2rem 0 0;
+  color: var(--muted);
+  font-size: clamp(.62rem, 1.4vw, .8rem);
+  line-height: 1.1;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .25rem;
+}
+
+#modeBadge {
+  border: 1px solid #52743c;
+  border-radius: 7px !important;
+  background: #172a26 !important;
+  color: var(--control-lime, #b9ff35) !important;
+}
+
+#modeBadge.text-bg-warning {
+  border-color: #a57b39;
+  background: #30251d !important;
+  color: var(--control-amber, #ffc247) !important;
+}
+
+.panel {
+  border-color: var(--line);
+  background: linear-gradient(145deg, #151f34, #0b1526);
+  box-shadow: 0 0 0 2px #0d1725, 0 8px 24px #0005;
+}
+
+.section-heading h2, .reading-group h3, .secondary-controls summary, .console-panel summary {
+  color: var(--cyan);
+}
+
+.status-strip, .reading-group, .secondary-controls, .simulator {
+  border-color: var(--line);
+}
+
+.phone-stage {
+  border-color: #287286;
+  background: linear-gradient(#3a6e8729 1px, transparent 1px),
+    linear-gradient(90deg, #3a6e8729 1px, transparent 1px),
+    radial-gradient(ellipse at center, #17344d, #081425 76%);
+  background-size: 20px 20px, 20px 20px, auto;
+}
+
+.phone { border-color: #5294aa; background: #0a1324; }
+.phone-screen { background: linear-gradient(150deg, #193950, #0a182a); }
+.axis-label, .reading-grid small, .relative-line, .command-summary small { color: var(--muted); }
+.command-summary > div, .simulator { background: #0e1a2d; }
+.relative-line b, #command { color: var(--cyan); }
+
+.topbar .btn, .page-wrap .btn {
+  --bs-btn-color: var(--control-text, #f3f7ff);
+  --bs-btn-hover-color: var(--cyan);
+  --bs-btn-active-color: var(--cyan);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-border-color: #34556e;
+  --bs-btn-hover-border-color: var(--cyan);
+  --bs-btn-active-border-color: var(--cyan);
+  --bs-btn-disabled-border-color: var(--line);
+  border-radius: 7px;
+  background: linear-gradient(#192b44, #0d182b);
+  box-shadow: inset 0 -2px #070e1a, 0 2px 0 #070e1a;
+}
+
+.topbar .control-return, .page-wrap #sensorToggle {
+  --bs-btn-color: var(--cyan);
+  --bs-btn-border-color: #2c8091;
+  background: linear-gradient(#174554, #10293a);
+}
+
+.page-wrap #deadman {
+  --bs-btn-color: var(--control-amber, #ffc247);
+  --bs-btn-border-color: #a57b39;
+  background: linear-gradient(#3b3023, #1d1d25);
+}
+
+.page-wrap #deadman[aria-pressed="true"] {
+  --bs-btn-color: var(--control-lime, #b9ff35);
+  --bs-btn-border-color: #739748;
+  background: linear-gradient(#294937, #132a26);
+}
+
+.page-wrap #stop {
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-color: #fff;
+  --bs-btn-border-color: #ff6672;
+  --bs-btn-hover-border-color: #ff9ca5;
+  background: linear-gradient(#a42c3b, #651f2c);
+}
+
+.topbar .btn:focus-visible, .page-wrap .btn:focus-visible, .page-wrap summary:focus-visible {
+  outline: 2px solid var(--control-lime, #b9ff35) !important;
+  outline-offset: -3px;
+}
+
+@media (max-width: 700px) {
+  .control-return { padding: .2rem .35rem; font-size: .63rem; }
+  .secondary-controls[open], .secondary-controls[open] summary { background: #0b1526; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone { transition: none; }
+}
