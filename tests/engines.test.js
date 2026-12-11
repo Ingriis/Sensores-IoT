@@ -3,8 +3,18 @@ import assert from 'node:assert/strict';
 import { wrapDegrees, relativeOrientation, orientationCandidate } from '../js/orientation-engine.js';
 import { ShakeEngine } from '../js/shake-engine.js';
 import { CommandController } from '../js/command-controller.js';
+import { CONFIG } from '../config.js';
 
 const cfg={deadZoneTracksDeg:10,deadZoneCabDeg:15,stableMs:250,shakeThresholdMps2:5,shakeWindowMs:250,shakeLockoutMs:800,simulatedPulseMs:500};
+
+test('el giro lateral exige una inclinación más marcada que el avance', () => {
+  const candidate = (beta, gamma, alpha = 0) => orientationCandidate({ alpha, beta, gamma }, CONFIG).candidate;
+  assert.equal(candidate(-17, 0), 'DETENER');
+  assert.equal(candidate(-18, -21), 'AVANZAR');
+  assert.equal(candidate(-18, -22), 'AVANZAR_DERECHA');
+  assert.equal(candidate(0, 0, 24), 'DETENER');
+  assert.equal(candidate(0, 0, 25), 'BAJAR_HORQUILLAS');
+});
 
 test('alpha cruza 359/0 por la diferencia circular mínima',()=>{
   assert.equal(wrapDegrees(359-1),-2);

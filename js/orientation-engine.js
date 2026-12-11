@@ -6,7 +6,7 @@ export function orientationCandidate(relative, config) {
   const tracks=relative.gamma*(config.invertTracks===false?1:-1);
   const lift=relative.alpha*(config.invertCabin===false?1:-1);
   const moving = Math.abs(pitch) >= config.deadZoneTracksDeg;
-  const steering = Math.abs(tracks) >= config.deadZoneTracksDeg;
+  const steering = Math.abs(tracks) >= (config.deadZoneSteeringDeg ?? config.deadZoneTracksDeg);
   if (!moving && !steering && Math.abs(lift) >= config.deadZoneCabDeg) {
     return { conflict:false, candidate:lift > 0 ? 'BAJAR_HORQUILLAS' : 'SUBIR_HORQUILLAS', axis:'lift' };
   }
