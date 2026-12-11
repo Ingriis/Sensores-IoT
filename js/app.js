@@ -5,10 +5,10 @@ import { ShakeEngine } from './shake-engine.js';
 import { CommandController } from './command-controller.js';
 import { ApiClient } from './api-client.js?v=command-id-fix-1';
 import { WsClient } from './ws-client.js';
-import { $, log, status } from './ui.js';
+import { $, log, status } from './ui.js?v=service-strip';
 
 const config=validateConfig(CONFIG), api=new ApiClient(config), shake=new ShakeEngine(config);
-let neutral=null, latest=null, catalog=[], local=$('localMode').checked, lastOrientationCommand='DETENER', screenAngle=0;
+let neutral=null, latest=null, catalog=[], lastOrientationCommand='DETENER', screenAngle=0;
 let socketOnline=false;
 const pretty={AVANZAR:'AVANZAR',RETROCEDER:'RETROCEDER',GIRAR_IZQUIERDA:'GIRO DE ORUGAS IZQUIERDA',GIRAR_DERECHA:'GIRO DE ORUGAS DERECHA',GIRAR_IZQUIERDA_CABINA:'GIRO DE CABINA IZQUIERDA',GIRAR_DERECHA_CABINA:'GIRO DE CABINA DERECHA',SUBIR_HORQUILLAS:'SUBIR PALA / HORQUILLAS',BAJAR_HORQUILLAS:'BAJAR PALA / HORQUILLAS',DETENER:'DETENER'};
 const sensor=new SensorManager(onSample,(s)=>{ $('sensorState').textContent=s==='active'?'Activos':'Desactivados'; });
@@ -35,7 +35,7 @@ function projectVertical(a,o){if(!a)return null;const r=Math.PI/180,b=o.beta*r,g
 function fmt(v){return Number.isFinite(v)?Number(v).toFixed(1):'—';}
 function findCommand(name){const aliases={GIRAR_IZQUIERDA_CABINA:['GIRAR_CABINA_IZQUIERDA','GIRAR_IZQUIERDA_CABINA'],GIRAR_DERECHA_CABINA:['GIRAR_CABINA_DERECHA','GIRAR_DERECHA_CABINA']};return catalog.find(c=>(aliases[name]||[name]).includes(c.nombre)&&Number(c.activo)!==0);}
 async function sendCommand(name){$('command').textContent=pretty[name]||name;
-  if(local){log(`Comando local simulado: ${name}`);return;}
+  if(name!=='DETENER'&&!socketOnline){log('Comando bloqueado: WSS desconectado.','error');return;}
   const found=findCommand(name);if(!found){log(`Bloqueado: el catálogo activo no contiene ${name}.`,'error');return;}
   const commandId=Number(found.id_comando??found.id);if(!Number.isInteger(commandId)||commandId<=0){log(`Bloqueado: el catálogo no entregó un ID válido para ${name}.`,'error');showApiError(`El catálogo no entregó el ID del comando ${name}.`);return;}
   try{const result=await api.sendCommand(config.vehicleId,commandId);$('sensorNotice').classList.remove('is-error');log(`POST /vehicles/${config.vehicleId}/movements · ${name} · ID catálogo ${commandId} · HTTP ${result.status}`);}
@@ -52,8 +52,8 @@ async function connect(){
   try {
     catalog=await api.catalog();
     renderCatalog();
-    $('modeBadge').textContent=local?'LOCAL · SIN ENVÍOS':'REST · CONECTADA';
-    $('modeBadge').className=`badge rounded-pill ${local?'text-bg-info':'text-bg-success'}`;
+    $('modeBadge').textContent='REST · CONECTADA';
+    $('modeBadge').className='badge rounded-pill text-bg-success';
     status('apiStatus','apiLed','Conectada');
     $('sensorNotice').textContent='Desarmado · activa sensores y calibra en neutral.';
     $('sensorNotice').classList.remove('is-error');
@@ -62,8 +62,8 @@ async function connect(){
     log(`API conectada; catálogo del vehículo ${config.vehicleId} cargado y WSS iniciado.`);
   } catch(e) {
     catalog=[];
-    $('modeBadge').textContent=local?'LOCAL · SIN ENVÍOS':'REST · API NO DISPONIBLE';
-    $('modeBadge').className=`badge rounded-pill ${local?'text-bg-info':'text-bg-warning'}`;
+    $('modeBadge').textContent='REST · API NO DISPONIBLE';
+    $('modeBadge').className='badge rounded-pill text-bg-warning';
     status('apiStatus','apiLed',e.status?`HTTP ${e.status}`:'No disponible');
     status('rdsStatus','rdsLed','Sin verificar');
     retry.hidden=false;
@@ -73,14 +73,13 @@ async function connect(){
 }
 $('sensorToggle').addEventListener('click',async()=>{if(sensor.running){sensor.stop();controller.disarm('Sensores desactivados');$('sensorToggle').textContent='Activar sensores';log('Lectura de sensores desactivada.');return;}try{await sensor.start();$('sensorToggle').textContent='Desactivar sensores';$('calibrate').disabled=false;log('Listeners de orientación y movimiento activos.');}catch(e){$('sensorNotice').textContent=e.message;log(e.message,'error');}});
 $('calibrate').addEventListener('click',()=>{if(!latest?.orientation||performance.now()-latest.orientation.t>config.staleAfterMs){log('No se calibró: muestra de orientación ausente o atrasada.','error');return;}neutral=normalizeScreen(latest.orientation,latest.screenAngle);controller.setNeutral(true);log(`Neutral calibrado: alpha ${fmt(neutral.alpha)}°, beta ${fmt(neutral.beta)}°, gamma ${fmt(neutral.gamma)}°.`);});
-$('localMode').addEventListener('change',()=>{const nextLocal=$('localMode').checked;if(!local)controller.disarm('Cambio de modo');local=nextLocal;if(local)controller.disarm('Cambio de modo');$('modeBadge').textContent=local?'LOCAL · SIN ENVÍOS':'REST · CONEXIÓN AUTOMÁTICA';$('modeBadge').className=`badge rounded-pill ${local?'text-bg-info':'text-bg-warning'}`;log(local?'Modo local activado.':'Modo REST seleccionado.');});
 $('apiRetry').addEventListener('click',connect);
 connect();
 function stopButtonText(){ $('deadman').setAttribute('aria-pressed','false');$('deadman').textContent='INICIAR MOVIMIENTO';$('deadman').setAttribute('aria-label','Iniciar control de movimiento'); }
 $('deadman').addEventListener('click',()=>{
   if($('deadman').matches('[aria-pressed="true"]')){controller.stop('Control detenido');stopButtonText();$('gesture').textContent='Neutral';log('Control detenido; STOP solicitado.');return;}
   if(!neutral){log('Activa y calibra los sensores en neutral antes de iniciar.','error');return;}
-  if(!local&&(!socketOnline||!findCommand('DETENER'))){showApiError('REST aún no está listo. Verifica el catálogo y WSS antes de iniciar.');return;}
+  if(!socketOnline||!findCommand('DETENER')){showApiError('REST aún no está listo. Verifica el catálogo y WSS antes de iniciar.');return;}
   controller.setHeld(true);$('deadman').setAttribute('aria-pressed','true');$('deadman').textContent='ACTIVO · TOCA';$('deadman').setAttribute('aria-label','Control activo. Toca para detener');
   log('Control activo. Ya puedes soltar el botón e inclinar el teléfono; toca DETENER para terminar.');
 });
@@ -88,8 +87,6 @@ $('stop').addEventListener('click',()=>{controller.stop();stopButtonText();$('ge
 document.addEventListener('visibilitychange',()=>{if(document.hidden){controller.disarm('Página oculta');log('Página oculta: desarme local y STOP solicitado.');}});
 window.addEventListener('orientationchange',()=>{controller.disarm('Cambio de orientación');neutral=null;});
 $('clearLog').addEventListener('click',()=>$('console').replaceChildren());
-if(!('DeviceOrientationEvent'in window)||!('DeviceMotionEvent'in window)){$('simulator').hidden=false;$('sensorNotice').textContent='Escritorio: simulación local disponible; no representa lecturas de un teléfono.';}
-$('simulator').addEventListener('click',e=>{const gesture=e.target.closest('[data-sim]')?.dataset.sim;if(!gesture)return;if(!local){log('La simulación solo está disponible en modo local.','error');return;}const now=performance.now();const base={alpha:0,beta:0,gamma:0,t:now};let orientation={...base};const acceleration={x:0,y:0,z:0};if(gesture==='AVANZAR')orientation.beta=22;if(gesture==='RETROCEDER')orientation.beta=-22;if(gesture==='GIRAR_IZQUIERDA')orientation.gamma=-18;if(gesture==='GIRAR_DERECHA')orientation.gamma=18;if(gesture==='GIRAR_IZQUIERDA_CABINA')orientation.alpha=-20;if(gesture==='GIRAR_DERECHA_CABINA')orientation.alpha=20;orientation.beta*=-1;orientation.gamma*=-1;orientation.alpha*=-1;neutral={...base};controller.setNeutral(true);onSample({orientation,motion:{acceleration,t:now},screenAngle:0,now});if(gesture==='neutral'){controller.setNeutral(true);log('Muestra sintética neutral cargada.');return;}if(gesture==='SUBIR_HORQUILLAS'||gesture==='BAJAR_HORQUILLAS'){if(!controller.armed){log('Toca INICIAR MOVIMIENTO y carga neutral antes de simular una sacudida.','error');return;}controller.dispatch(gesture);controller.suspended=true;$('gesture').textContent=`Simulación: ${pretty[gesture]}`;setTimeout(()=>{controller.suspended=false;controller.dispatch('DETENER');controller.setNeutral(false);},config.simulatedPulseMs);return;}if(!controller.armed){log('Simulación local: toca INICIAR MOVIMIENTO para habilitar comandos.','error');return;}controller.dispatch(gesture);setTimeout(()=>{controller.suspended=false;controller.dispatch('DETENER');},config.stableMs+20);log(`Muestra sintética: ${gesture}; datos de demostración, no lecturas del teléfono.`);});
 window.addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))$('stop').click();});
-log(`Proyecto independiente listo para vehículo ${config.vehicleId}. Modo local activo; no hay órdenes enviadas.`);
+log(`Proyecto independiente listo para vehículo ${config.vehicleId}. REST activo; control desarmado.`);
 
