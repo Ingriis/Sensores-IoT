@@ -4,12 +4,20 @@ export function orientationCandidate(relative, config) {
   if (!relative || Object.values(relative).some((v)=>!Number.isFinite(v))) return null;
   const pitch=relative.beta*(config.invertPitch===false?1:-1);
   const tracks=relative.gamma*(config.invertTracks===false?1:-1);
+  const lift=relative.alpha*(config.invertCabin===false?1:-1);
   const moving = Math.abs(pitch) >= config.deadZoneTracksDeg;
   const steering = Math.abs(tracks) >= config.deadZoneTracksDeg;
+  if (!moving && !steering && Math.abs(lift) >= config.deadZoneCabDeg) {
+    return { conflict:false, candidate:lift > 0 ? 'SUBIR_HORQUILLAS' : 'BAJAR_HORQUILLAS', axis:'lift' };
+  }
   if (!moving) return { conflict:false, candidate:'DETENER', axis:steering ? 'steering-neutral' : 'neutral' };
   const drive = pitch > 0 ? 'AVANZAR' : 'RETROCEDER';
   if (!steering) return { conflict:false, candidate:drive, axis:'pitch' };
-  const side = tracks > 0 ? 'DERECHA' : 'IZQUIERDA';
+  // Al retroceder, la referencia lateral se percibe invertida desde el puesto
+  // del operador: atrás + derecha debe conservar el lado derecho del vehículo.
+  const side = drive === 'RETROCEDER'
+    ? (tracks > 0 ? 'IZQUIERDA' : 'DERECHA')
+    : (tracks > 0 ? 'DERECHA' : 'IZQUIERDA');
   return { conflict:false, candidate:`${drive}_${side}`, axis:'drive+tracks' };
 }
 
