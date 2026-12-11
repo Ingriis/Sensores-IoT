@@ -8,7 +8,7 @@ export class ShakeEngine {
     if (this.phase===1) {
       if (now-this.phaseAt>this.config.shakeWindowMs) { this.phase=0; }
       else if (Math.sign(v)===-this.firstSign && Math.abs(v)>=this.config.shakeThresholdMps2*0.45) {
-        const direction=this.firstSign>0?'SUBIR_HORQUILLAS':'BAJAR_HORQUILLAS'; this.lastAt=now; this.phase=0; return { direction, simulatedPulseMs:this.config.simulatedPulseMs };
+        const direction=this.firstSign>0?'BAJAR_HORQUILLAS':'SUBIR_HORQUILLAS'; this.lastAt=now; this.phase=0; return { direction, simulatedPulseMs:this.config.simulatedPulseMs };
       }
     }
     this.previous=v; return null;

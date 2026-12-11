@@ -1,7 +1,7 @@
 import { CONFIG, validateConfig } from '../config.js?v=commands-clean-1';
 import { SensorManager } from './sensor-manager.js';
 import { wrapDegrees, relativeOrientation, orientationCandidate } from './orientation-engine.js?v=combined-drive-2';
-import { ShakeEngine } from './shake-engine.js';
+import { ShakeEngine } from './shake-engine.js?v=lift-direction-2';
 import { CommandController } from './command-controller.js';
 import { ApiClient } from './api-client.js?v=command-id-fix-1';
 import { WsClient } from './ws-client.js';

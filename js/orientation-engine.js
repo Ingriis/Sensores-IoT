@@ -8,7 +8,7 @@ export function orientationCandidate(relative, config) {
   const moving = Math.abs(pitch) >= config.deadZoneTracksDeg;
   const steering = Math.abs(tracks) >= config.deadZoneTracksDeg;
   if (!moving && !steering && Math.abs(lift) >= config.deadZoneCabDeg) {
-    return { conflict:false, candidate:lift > 0 ? 'SUBIR_HORQUILLAS' : 'BAJAR_HORQUILLAS', axis:'lift' };
+    return { conflict:false, candidate:lift > 0 ? 'BAJAR_HORQUILLAS' : 'SUBIR_HORQUILLAS', axis:'lift' };
   }
   if (!moving) return { conflict:false, candidate:'DETENER', axis:steering ? 'steering-neutral' : 'neutral' };
   const drive = pitch > 0 ? 'AVANZAR' : 'RETROCEDER';
