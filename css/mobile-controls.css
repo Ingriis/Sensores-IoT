@@ -12,3 +12,21 @@
 }
 @media(max-height:700px) and (max-width:700px){.phone-stage{min-height:116px!important}.arm-controls #deadman,.arm-controls #stop{min-height:36px}.sensor-panel{padding:.45rem!important}.reading-group{padding:.2rem .08rem!important}.toolbar{margin-top:.25rem}.notice:not(.is-error){display:none}}
 
+/* Vista compacta: todo el control del giroscopio cabe en la pantalla del teléfono. */
+@media (max-width: 700px) {
+  html, body { height: 100%; overflow: hidden; }
+  .topbar { height: 48px; flex: 0 0 48px; }
+  .page-wrap { height: calc(100dvh - 48px); overflow: hidden; }
+  .page-wrap > .row { height: 100%; margin: 0; }
+  .page-wrap > .row > section:first-child { height: 100%; padding: 0; }
+  .sensor-panel { height: 100%; overflow: hidden; display: flex; flex-direction: column; }
+  .sensor-layout { flex: 1 1 auto; min-height: 0; }
+  .sensor-layout .phone-stage { min-height: 0 !important; height: 100%; }
+  .sensor-layout .readings { min-height: 0; overflow: hidden; }
+  .sensor-layout .reading-group { flex: 0 0 auto; }
+  .toolbar { flex: 0 0 auto; }
+  .notice { flex: 0 0 auto; max-height: 2.3em; overflow: hidden; }
+  .secondary-controls { flex: 0 0 auto; }
+  .page-wrap > .row > section:last-child { display: none; }
+}
+
