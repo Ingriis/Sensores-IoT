@@ -13,31 +13,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://ingriis.github.io/control-iot/assets/css/control-theme.css?v=1">
   <link rel="stylesheet" href="./css/control-iot.css?v=1">
+  <link rel="stylesheet" href="https://ingriis.github.io/control-iot/assets/css/control-theme.css?v=2">
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar control-sensor-topbar">
     <div><h1>Giroscopio</h1><p class="unit-label">Montacargas · Unidad 1</p></div>
-    <div class="header-actions"><span id="modeBadge" class="badge rounded-pill text-bg-info">LOCAL</span><a class="btn btn-sm control-return" href="https://ingriis.github.io/control-iot/">Volver a CONTROL</a></div>
+    <div class="header-actions"><span id="modeBadge" class="badge rounded-pill text-bg-warning">REST · CONECTANDO</span><a class="btn btn-sm control-return" href="https://ingriis.github.io/control-iot/">Volver a CONTROL</a></div>
   </header>
   <main class="container-fluid page-wrap">
     <section class="status-strip" aria-label="Estado de servicios"><div><i id="apiLed" class="led"></i>API <span id="apiStatus">Conectando…</span></div><div><i id="wsLed" class="led"></i>WSS <span id="wsStatus">Desconectado</span></div><div><i id="rdsLed" class="led"></i>RDS <span id="rdsStatus">Sin verificar</span></div><button id="apiRetry" class="btn btn-sm btn-outline-info" hidden>Reintentar</button></section>
     <div class="row g-3">
-      <section class="col-12"><div class="panel sensor-panel">
+      <section class="col-12"><div class="panel sensor-panel control-sensor-panel">
         <div class="section-heading"><h2>Sensores</h2><span id="sensorState" class="state-pill">Desactivados</span></div>
         <div class="arm-controls"><span id="armState" class="state-pill danger">DESARMADO</span><button id="deadman" class="btn btn-outline-warning" aria-pressed="false" aria-label="Iniciar control de movimiento">INICIAR MOVIMIENTO</button><button id="stop" class="btn btn-danger stop-button" accesskey="s">DETENER</button></div>
         <p id="armHelp" class="muted arm-help">Toca para iniciar; inclina el teléfono para mover el demo. Toca DETENER para terminar.</p>
-        <div class="command-summary live-summary" aria-live="polite"><div><small>Gesto</small><b id="gesture">Neutral</b></div><div><small>Comando</small><b id="command">—</b></div></div>
+        <div class="command-summary live-summary" aria-live="polite"><div class="control-sensor-readout"><small>Gesto</small><b id="gesture">Neutral</b></div><div class="control-sensor-readout"><small>Comando</small><b id="command">—</b></div></div>
         <div class="sensor-layout">
-          <div class="phone-stage" aria-label="Representación del teléfono y sus ejes"><span class="axis-label axis-z">Z · α</span><span class="axis-label axis-x">X · β</span><span class="axis-label axis-y">Y · γ</span><div id="phone" class="phone"><div class="phone-camera"></div><div class="phone-screen"><span id="compass">N ↑</span><small>NEUTRAL</small></div></div><div class="compass-read">Relativo <b id="compassValue">—°</b></div></div>
+          <div class="phone-stage control-sensor-stage" aria-label="Representación del teléfono y sus ejes"><span class="axis-label axis-z">Z · α</span><span class="axis-label axis-x">X · β</span><span class="axis-label axis-y">Y · γ</span><div id="phone" class="phone"><div class="phone-camera"></div><div class="phone-screen"><span id="compass">N ↑</span><small>NEUTRAL</small></div></div><div class="compass-read">Relativo <b id="compassValue">—°</b></div></div>
           <div class="readings">
             <div class="reading-group"><h3>Orientación <small>grados</small></h3><div class="reading-grid"><div><small>α · Z</small><b id="alpha">—</b></div><div><small>β · X</small><b id="beta">—</b></div><div><small>γ · Y</small><b id="gamma">—</b></div></div></div>
             <div class="reading-group"><h3>Aceleración <small>m/s²</small></h3><div class="reading-grid"><div><small>X</small><b id="accX">—</b></div><div><small>Y</small><b id="accY">—</b></div><div><small>Z</small><b id="accZ">—</b></div></div><p id="accSource" class="muted mb-0">Esperando datos</p></div>
             <div class="relative-line">Desde neutral <span>β <b id="relBeta">—</b></span><span>γ <b id="relGamma">—</b></span><span>α <b id="relAlpha">—</b></span></div>
           </div>
         </div>
-        <div class="toolbar"><button id="sensorToggle" class="btn btn-primary">Activar sensores</button><button id="calibrate" class="btn btn-outline-light" disabled>Calibrar</button><label class="form-check form-switch mb-0 ms-auto"><input id="localMode" class="form-check-input" type="checkbox" checked><span class="form-check-label">Solo local</span></label></div>
+        <div class="toolbar"><button id="sensorToggle" class="btn btn-primary">Activar sensores</button><button id="calibrate" class="btn btn-outline-light" disabled>Calibrar</button><label class="form-check form-switch mb-0 ms-auto"><input id="localMode" class="form-check-input" type="checkbox"><span class="form-check-label">Solo local</span></label></div>
         <p id="sensorNotice" class="notice" role="status">Desarmado · activa sensores y calibra en neutral.</p>
         <div id="simulator" class="simulator" hidden><b>Simulación local de escritorio</b><div class="sim-grid"><button class="btn btn-sm btn-outline-info" data-sim="neutral">Neutral</button><button class="btn btn-sm btn-outline-info" data-sim="AVANZAR">Adelante</button><button class="btn btn-sm btn-outline-info" data-sim="RETROCEDER">Atrás</button><button class="btn btn-sm btn-outline-info" data-sim="GIRAR_IZQUIERDA">Orugas ←</button><button class="btn btn-sm btn-outline-info" data-sim="GIRAR_DERECHA">Orugas →</button><button class="btn btn-sm btn-outline-info" data-sim="GIRAR_IZQUIERDA_CABINA">Cabina ←</button><button class="btn btn-sm btn-outline-info" data-sim="GIRAR_DERECHA_CABINA">Cabina →</button><button class="btn btn-sm btn-outline-info" data-sim="SUBIR_HORQUILLAS">Sacudida ↑</button><button class="btn btn-sm btn-outline-info" data-sim="BAJAR_HORQUILLAS">Sacudida ↓</button></div></div>
         <details class="secondary-controls"><summary>Otros controles</summary><div id="touchControls" class="touch-grid"><span class="muted">Consulta el catálogo al conectar.</span></div></details>
@@ -46,7 +46,7 @@
     </div>
   </main>
   <footer>Ingrid Hernández Gómez · Control local de sensores · No confirma ejecución física.</footer>
-  <script type="module" src="./js/app.js?v=cabin-touch-controls-2"></script>
+  <script type="module" src="./js/app.js?v=rest-default-1"></script>
 </body>
 </html>
 
