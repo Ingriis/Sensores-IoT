@@ -12,6 +12,10 @@ test('el giro lateral exige una inclinación más marcada que el avance', () => 
   assert.equal(candidate(-17, 0), 'DETENER');
   assert.equal(candidate(-18, -21), 'AVANZAR');
   assert.equal(candidate(-18, -22), 'AVANZAR_DERECHA');
+  assert.equal(candidate(0, -21), 'DETENER');
+  assert.equal(candidate(0, -22), 'GIRAR_DERECHA');
+  assert.equal(candidate(0, 22), 'GIRAR_IZQUIERDA');
+  assert.equal(candidate(18, -22), 'RETROCEDER_IZQUIERDA');
   assert.equal(candidate(0, 0, 24), 'DETENER');
   assert.equal(candidate(0, 0, 25), 'BAJAR_HORQUILLAS');
 });
@@ -26,9 +30,9 @@ test('neutral y zona muerta producen DETENER',()=>{
   assert.equal(orientationCandidate({alpha:0,beta:9,gamma:0},cfg).candidate,'DETENER');
 });
 
-test('muestras inválidas y conflictos no producen movimiento',()=>{
+test('muestras inválidas se descartan y los ejes combinados producen una diagonal',()=>{
   assert.equal(orientationCandidate({alpha:0,beta:NaN,gamma:0},cfg),null);
-  assert.equal(orientationCandidate({alpha:0,beta:14,gamma:12},cfg).conflict,true);
+  assert.equal(orientationCandidate({alpha:0,beta:14,gamma:12},cfg).candidate,'RETROCEDER_DERECHA');
 });
 
 test('sacudida exige impulso contrario en la ventana y aplica bloqueo',()=>{

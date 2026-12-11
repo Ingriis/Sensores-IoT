@@ -1,6 +1,6 @@
 import { CONFIG, validateConfig } from '../config.js?v=gyro-thresholds-1';
 import { SensorManager } from './sensor-manager.js';
-import { relativeOrientation, orientationCandidate } from './orientation-engine.js?v=gyro-thresholds-1';
+import { relativeOrientation, orientationCandidate } from './orientation-engine.js?v=gyro-turns-1';
 import { ShakeEngine } from './shake-engine.js?v=lift-direction-2';
 import { CommandController } from './command-controller.js';
 import { ApiClient } from './api-client.js?v=command-id-fix-1';
@@ -27,14 +27,14 @@ function onSample(sample){latest=sample;screenAngle=sample.screenAngle;const o=s
     const reading=projectVertical(m?.acceleration,normalized);const shakeCandidate=shake.update(reading,sample.now,Boolean(m?.acceleration));
     if(shakeCandidate){if(controller.armed)controller.dispatch(shakeCandidate.direction);controller.suspended=true;setTimeout(()=>{controller.suspended=false;controller.dispatch('DETENER');controller.setNeutral(false);shake.reset();},shakeCandidate.simulatedPulseMs);$('gesture').textContent=`Sacudida ${shakeCandidate.direction.startsWith('SUBIR')?'arriba':'abajo'}`;log(`Gesto reconocido: ${shakeCandidate.direction}; pulso ${shakeCandidate.simulatedPulseMs} ms (simulado).`);return;}
     const candidate=orientationCandidate(rel,config);if(candidate?.conflict){$('gesture').textContent='Conflicto de ejes';controller.update('DETENER',sample.now,true);return;}
-    const gesture=candidate?.candidate||'DETENER';$('gesture').textContent=pretty[gesture]||gesture;controller.update(gesture,sample.now,true);lastOrientationCommand=gesture;
+    const gesture=candidate?.candidate||'DETENER';$('gesture').textContent=pretty[gesture]||gesture.replaceAll('_',' ');controller.update(gesture,sample.now,true);lastOrientationCommand=gesture;
   }
 }
 function normalizeScreen(o,angle){if(angle===90)return {...o,beta:o.gamma,gamma:-o.beta};if(angle===-90||angle===270)return {...o,beta:-o.gamma,gamma:o.beta};if(Math.abs(angle)===180)return {...o,beta:-o.beta,gamma:-o.gamma};return o;}
 function projectVertical(a,o){if(!a)return null;const r=Math.PI/180,b=o.beta*r,g=o.gamma*r;return -Math.sin(b)*a.x+Math.cos(b)*Math.sin(g)*a.y+Math.cos(b)*Math.cos(g)*a.z;}
 function fmt(v){return Number.isFinite(v)?Number(v).toFixed(1):'—';}
 function findCommand(name){const aliases={GIRAR_IZQUIERDA_CABINA:['GIRAR_CABINA_IZQUIERDA','GIRAR_IZQUIERDA_CABINA'],GIRAR_DERECHA_CABINA:['GIRAR_CABINA_DERECHA','GIRAR_DERECHA_CABINA']};return catalog.find(c=>(aliases[name]||[name]).includes(c.nombre)&&Number(c.activo)!==0);}
-async function sendCommand(name){$('command').textContent=pretty[name]||name;
+async function sendCommand(name){$('command').textContent=pretty[name]||name.replaceAll('_',' ');
   if(name!=='DETENER'&&!socketOnline){log('Comando bloqueado: WSS desconectado.','error');return;}
   const found=findCommand(name);if(!found){log(`Bloqueado: el catálogo activo no contiene ${name}.`,'error');return;}
   const commandId=Number(found.id_comando??found.id);if(!Number.isInteger(commandId)||commandId<=0){log(`Bloqueado: el catálogo no entregó un ID válido para ${name}.`,'error');showApiError(`El catálogo no entregó el ID del comando ${name}.`);return;}

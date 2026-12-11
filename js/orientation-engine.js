@@ -10,7 +10,10 @@ export function orientationCandidate(relative, config) {
   if (!moving && !steering && Math.abs(lift) >= config.deadZoneCabDeg) {
     return { conflict:false, candidate:lift > 0 ? 'BAJAR_HORQUILLAS' : 'SUBIR_HORQUILLAS', axis:'lift' };
   }
-  if (!moving) return { conflict:false, candidate:'DETENER', axis:steering ? 'steering-neutral' : 'neutral' };
+  if (!moving) {
+    const turn = tracks > 0 ? 'GIRAR_DERECHA' : 'GIRAR_IZQUIERDA';
+    return { conflict:false, candidate:steering ? turn : 'DETENER', axis:steering ? 'tracks' : 'neutral' };
+  }
   const drive = pitch > 0 ? 'AVANZAR' : 'RETROCEDER';
   if (!steering) return { conflict:false, candidate:drive, axis:'pitch' };
   // Al retroceder, la referencia lateral se percibe invertida desde el puesto
