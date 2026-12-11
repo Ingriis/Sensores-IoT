@@ -30,3 +30,32 @@
   .page-wrap > .row > section:last-child { display: none; }
 }
 
+/* Cuando se abre dentro de CONTROL, el iframe debe mostrar solo el panel útil. */
+.embedded-mode,
+.embedded-mode body { height: 100%; overflow: hidden; }
+.embedded-mode .topbar,
+.embedded-mode .control-service-strip,
+.embedded-mode footer,
+.embedded-mode .console-panel { display: none !important; }
+.embedded-mode .page-wrap {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: .35rem;
+  overflow: hidden;
+}
+.embedded-mode .page-wrap > .row { height: 100%; margin: 0; }
+.embedded-mode .page-wrap > .row > section:first-child { height: 100%; padding: 0; }
+.embedded-mode .sensor-panel {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.embedded-mode .sensor-layout { flex: 1 1 auto; min-height: 0; }
+.embedded-mode .sensor-layout .phone-stage { min-height: 0; height: 100%; }
+.embedded-mode .sensor-layout .readings { min-height: 0; overflow: hidden; }
+.embedded-mode .toolbar,
+.embedded-mode .secondary-controls { flex: 0 0 auto; }
+
